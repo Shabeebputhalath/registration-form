@@ -6,19 +6,15 @@ import {
   GraduationCap,
   Layers,
   Loader2,
-  LogOut,
   RefreshCw,
   Search,
   ShieldCheck,
-  Trash2,
   Users,
   X,
 } from 'lucide-react'
 import {
-  deleteRegistration,
   exportRegistrationsCsv,
   fetchRegistrations,
-  signOutAdmin,
 } from '../services/adminService.js'
 import { ALLOWED_CLASSES, LEVEL_OPTIONS } from '../utils/validation.js'
 
@@ -38,7 +34,7 @@ function formatDateTime(iso) {
   }
 }
 
-export function AdminDashboard({ user, onBack, onSignedOut }) {
+export function AdminDashboard({ onBack }) {
   const [rows, setRows] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -46,8 +42,6 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [classFilter, setClassFilter] = useState('ALL')
   const [levelFilter, setLevelFilter] = useState('ALL')
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  const [deletingId, setDeletingId] = useState(null)
 
   const loadData = useCallback(async ({ silent = false } = {}) => {
     if (silent) {
@@ -122,25 +116,6 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
   const hasActiveFilters =
     searchQuery.trim() !== '' || classFilter !== 'ALL' || levelFilter !== 'ALL'
 
-  async function handleDelete(id) {
-    setDeletingId(id)
-    setError('')
-    try {
-      await deleteRegistration(id)
-      setRows((prev) => prev.filter((row) => row.id !== id))
-      setConfirmDeleteId(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete registration.')
-    } finally {
-      setDeletingId(null)
-    }
-  }
-
-  async function handleSignOut() {
-    await signOutAdmin()
-    onSignedOut?.()
-  }
-
   function clearFilters() {
     setSearchQuery('')
     setClassFilter('ALL')
@@ -167,8 +142,7 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
               Registrations Dashboard
             </h1>
             <p className="mt-1 text-[13.5px] text-[#8f8f8f]">
-              Guest: Salman Faizy Kavanur
-              {user?.email ? ` • Signed in as ${user.email}` : ''}
+              Guest: Salman Faizy Kavanur • View &amp; Export CSV (delete rows in Supabase Dashboard)
             </p>
           </div>
 
@@ -203,15 +177,6 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Export CSV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-[9px] border border-white/[0.1] bg-transparent px-3 text-[13px] font-medium text-zinc-400 transition-colors hover:border-rose-500/35 hover:bg-rose-500/10 hover:text-rose-300"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sign Out</span>
             </button>
           </div>
         </header>
@@ -438,17 +403,12 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
                       <th className="px-3 py-3 font-semibold">Class</th>
                       <th className="px-3 py-3 font-semibold">Admission No.</th>
                       <th className="px-3 py-3 font-semibold">Level</th>
-                      <th className="px-3 py-3 font-semibold">Registered At</th>
-                      <th className="py-3 pl-3 pr-5 text-right font-semibold">
-                        Action
-                      </th>
+                      <th className="py-3 pl-3 pr-5 font-semibold">Registered At</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.06]">
                     {filteredRows.map((row, index) => {
                       const levelMeta = LEVEL_MAP[row.level]
-                      const isConfirming = confirmDeleteId === row.id
-                      const isDeleting = deletingId === row.id
 
                       return (
                         <tr
@@ -480,39 +440,8 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
                               {row.level}
                             </span>
                           </td>
-                          <td className="px-3 py-3.5 text-[12.5px] text-zinc-400">
+                          <td className="py-3.5 pl-3 pr-5 text-[12.5px] text-zinc-400">
                             {formatDateTime(row.created_at)}
-                          </td>
-                          <td className="py-3.5 pl-3 pr-5 text-right">
-                            {isConfirming ? (
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  disabled={isDeleting}
-                                  onClick={() => handleDelete(row.id)}
-                                  className="cursor-pointer rounded-md bg-rose-600 px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
-                                >
-                                  {isDeleting ? 'Deleting...' : 'Confirm'}
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isDeleting}
-                                  onClick={() => setConfirmDeleteId(null)}
-                                  className="cursor-pointer rounded-md border border-white/[0.12] px-2 py-1 text-[12px] text-zinc-300 hover:bg-white/[0.06]"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                aria-label={`Delete ${row.name}`}
-                                onClick={() => setConfirmDeleteId(row.id)}
-                                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
-                              >
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              </button>
-                            )}
                           </td>
                         </tr>
                       )
@@ -525,52 +454,19 @@ export function AdminDashboard({ user, onBack, onSignedOut }) {
               <ul className="divide-y divide-white/[0.07] md:hidden">
                 {filteredRows.map((row, index) => {
                   const levelMeta = LEVEL_MAP[row.level]
-                  const isConfirming = confirmDeleteId === row.id
-                  const isDeleting = deletingId === row.id
 
                   return (
                     <li key={row.id} className="space-y-2.5 p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-[14.5px] font-semibold text-white">
-                            <span className="mr-2 font-mono text-[12px] text-zinc-500">
-                              #{index + 1}
-                            </span>
-                            {row.name}
-                          </p>
-                          <p className="mt-0.5 text-[12px] text-zinc-400">
-                            {formatDateTime(row.created_at)}
-                          </p>
-                        </div>
-
-                        {isConfirming ? (
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                              type="button"
-                              disabled={isDeleting}
-                              onClick={() => handleDelete(row.id)}
-                              className="cursor-pointer rounded-md bg-rose-600 px-2.5 py-1 text-[11.5px] font-semibold text-white"
-                            >
-                              {isDeleting ? '...' : 'Delete'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="cursor-pointer rounded-md border border-white/[0.12] px-2 py-1 text-[11.5px] text-zinc-300"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            aria-label={`Delete ${row.name}`}
-                            onClick={() => setConfirmDeleteId(row.id)}
-                            className="shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        )}
+                      <div>
+                        <p className="truncate text-[14.5px] font-semibold text-white">
+                          <span className="mr-2 font-mono text-[12px] text-zinc-500">
+                            #{index + 1}
+                          </span>
+                          {row.name}
+                        </p>
+                        <p className="mt-0.5 text-[12px] text-zinc-400">
+                          {formatDateTime(row.created_at)}
+                        </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-[12px]">
