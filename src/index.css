@@ -1,0 +1,296 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    background-color: #000000;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    -webkit-box-shadow: 0 0 0 1000px #161616 inset;
+    caret-color: #22c55e;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+}
+
+/* Smooth entrance & interaction keyframes */
+@keyframes panel-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ring-pulse {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes orb-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, 16px, 0) scale(1.06);
+  }
+}
+
+@keyframes step-pop {
+  0% {
+    transform: scale(0.96);
+  }
+  65% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes subtle-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  68% { transform: translateX(-3px); }
+  88% { transform: translateX(3px); }
+}
+
+.animate-panel-reveal {
+  animation: panel-reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fade-up 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.animate-fade-up-delay-3 {
+  animation: fade-up 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dropdown-in {
+  animation: dropdown-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-check-draw {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: check-draw 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+.animate-orb-a {
+  animation: orb-drift-a 14s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: orb-drift-b 16s ease-in-out infinite;
+}
+
+.animate-step-pop {
+  animation: step-pop 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-shake {
+  animation: subtle-shake 0.38s ease-in-out;
+}
+
+/* Signature velvety green-black hero surface mirroring the reference gradient geometry */
+.green-hero-panel {
+  background-color: #030e09;
+  background-image:
+    radial-gradient(ellipse 88% 68% at 88% 72%, rgba(22, 163, 74, 0.72) 0%, rgba(15, 102, 56, 0.56) 38%, rgba(4, 24, 15, 0) 74%),
+    radial-gradient(ellipse 68% 58% at 12% 10%, rgba(16, 86, 52, 0.72) 0%, rgba(6, 36, 22, 0.28) 48%, rgba(2, 12, 8, 0) 78%),
+    radial-gradient(ellipse 76% 48% at 48% 100%, rgba(20, 124, 68, 0.56) 0%, rgba(4, 22, 14, 0) 68%),
+    linear-gradient(155deg, #0b3b24 0%, #051c12 40%, #020c08 62%, #0a3c24 88%, #04170f 100%);
+}
+
+/* Subtle glossy rim & atmospheric depth overlay */
+.green-panel-sheen {
+  background:
+    radial-gradient(circle at 82% 68%, rgba(74, 222, 128, 0.16) 0%, transparent 45%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 0%, transparent 24%, rgba(0, 0, 0, 0.2) 100%);
+}
+
+/* Cinematic full-screen black success reveal animations */
+@keyframes reveal-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes reveal-exit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.985);
+    filter: blur(8px);
+  }
+}
+
+@keyframes reveal-line-draw {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes welcome-glow {
+  0%, 100% {
+    opacity: 0.14;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.24;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+.animate-reveal-enter {
+  animation: reveal-enter 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-reveal-exit {
+  animation: reveal-exit 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-reveal-line {
+  transform-origin: center;
+  animation: reveal-line-draw 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.animate-welcome-glow {
+  animation: welcome-glow 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-reveal,
+  .animate-fade-up,
+  .animate-fade-up-delay-1,
+  .animate-fade-up-delay-2,
+  .animate-fade-up-delay-3,
+  .animate-scale-in,
+  .animate-dropdown-in,
+  .animate-orb-a,
+  .animate-orb-b,
+  .animate-step-pop,
+  .animate-shake,
+  .animate-reveal-enter,
+  .animate-reveal-exit,
+  .animate-reveal-line,
+  .animate-welcome-glow {
+    animation: none !important;
+  }
+  .animate-check-draw {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+}
