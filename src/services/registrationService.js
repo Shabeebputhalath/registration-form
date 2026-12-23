@@ -15,11 +15,7 @@ export class RegistrationError extends Error {
 /**
  * Submits a programme registration to Supabase (`public.registrations`).
  *
- * Security model:
- * - Public visitors (`anon`) have INSERT-only access via RLS, so student records
- *   remain private and cannot be read via the browser.
- * - We intentionally do NOT chain `.select()` after `.insert()`, because returning
- *   the inserted row requires a SELECT policy.
+ * - We intentionally do NOT chain `.select()` after `.insert()` to keep inserts atomic.
  * - Uniqueness on `admission_number` is enforced at the database level via a
  *   case-insensitive unique index, which surfaces as Postgres error code `23505`.
  */
@@ -70,4 +66,35 @@ export async function submitRegistration(formValues) {
   }
 
   return payload
+}
+
+/**
+ * Fetches all registered participants (newest first) from Supabase.
+ * Read-only access is granted by RLS on `public.registrations`.
+ */
+export async function fetchRegistrations() {
+  if (!isSupabaseConfigured || !supabase) {
+    return []
+  }
+
+  const { data, error } = await supabase
+    .from('registrations')
+    .select('id, name, class, admission_number, level, created_at')
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    throw new RegistrationError(
+      error.message || 'Unable to load registrations.',
+      error.code || 'FETCH_ERROR',
+    )
+  }
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    studentClass: row.class,
+    admissionNumber: row.admission_number,
+    level: row.level,
+    createdAt: row.created_at,
+  }))
 }

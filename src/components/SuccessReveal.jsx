@@ -6,18 +6,24 @@ import { useEffect, useState } from 'react'
  *   Stage 'exiting'   → smoothly lifts & fades out the first line
  *   Stage 'welcome'   → reveals: WELCOME TO THE SESSION
  */
-export function SuccessReveal({ record, onReset }) {
-  const [stage, setStage] = useState('submitted')
-  const [showReset, setShowReset] = useState(false)
+export function SuccessReveal({ record, onReset, onViewUpdates, skipAnimation = false }) {
+  const [stage, setStage] = useState(skipAnimation ? 'welcome' : 'submitted')
+  const [showActions, setShowActions] = useState(skipAnimation)
 
   useEffect(() => {
+    if (skipAnimation) {
+      setStage('welcome')
+      setShowActions(true)
+      return undefined
+    }
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
     if (prefersReduced) {
       setStage('both')
-      setShowReset(true)
+      setShowActions(true)
       return undefined
     }
 
@@ -29,16 +35,16 @@ export function SuccessReveal({ record, onReset }) {
       setStage('welcome')
     }, 3350)
 
-    const resetTimer = window.setTimeout(() => {
-      setShowReset(true)
-    }, 4550)
+    const actionsTimer = window.setTimeout(() => {
+      setShowActions(true)
+    }, 4350)
 
     return () => {
       window.clearTimeout(exitTimer)
       window.clearTimeout(welcomeTimer)
-      window.clearTimeout(resetTimer)
+      window.clearTimeout(actionsTimer)
     }
-  }, [])
+  }, [skipAnimation])
 
   const displayName = record.name.trim()
 
@@ -87,7 +93,7 @@ export function SuccessReveal({ record, onReset }) {
           </div>
         ) : (
           /* Beat 2: WELCOME TO THE SESSION */
-          <div className="animate-reveal-enter">
+          <div className={skipAnimation ? '' : 'animate-reveal-enter'}>
             <h1 className="font-display text-balance text-[2rem] font-bold uppercase leading-[1.14] tracking-[0.09em] sm:text-[3.25rem] md:text-[4.25rem]">
               <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
                 Welcome to the Session
@@ -102,18 +108,30 @@ export function SuccessReveal({ record, onReset }) {
         )}
       </div>
 
-      {/* Whisper-quiet reset button appearing after the reveal finishes */}
-      <button
-        type="button"
-        onClick={onReset}
-        className={`fixed bottom-8 left-1/2 -translate-x-1/2 cursor-pointer text-[12.5px] font-medium tracking-[0.04em] text-zinc-600 transition-all duration-700 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-md px-3 py-1.5 ${
-          showReset
+      {/* Action buttons fading in after the reveal completes */}
+      <div
+        className={`fixed bottom-8 left-1/2 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col items-center justify-center gap-2.5 transition-all duration-700 sm:w-auto sm:max-w-none sm:flex-row sm:gap-3 ${
+          showActions
             ? 'pointer-events-auto translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-2 opacity-0'
+            : 'pointer-events-none translate-y-3 opacity-0'
         }`}
       >
-        Register another participant
-      </button>
+        <button
+          type="button"
+          onClick={onReset}
+          className="h-[40px] w-full cursor-pointer rounded-[9px] border border-white/[0.12] bg-[#101010] px-4 text-[12.5px] font-medium tracking-[0.02em] text-zinc-300 transition-all duration-200 hover:border-white/[0.25] hover:bg-[#181818] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 sm:w-auto"
+        >
+          Register another participant
+        </button>
+
+        <button
+          type="button"
+          onClick={onViewUpdates}
+          className="h-[40px] w-full cursor-pointer rounded-[9px] bg-white px-5 text-[12.5px] font-semibold tracking-[0.02em] text-[#0a0a0a] transition-all duration-200 hover:bg-emerald-100 hover:shadow-[0_0_24px_-6px_rgba(16,185,129,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 sm:w-auto"
+        >
+          View Updates
+        </button>
+      </div>
     </div>
   )
 }
